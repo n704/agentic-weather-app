@@ -26,96 +26,335 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-/* ---- Weather overlays (§6) ---- */
+/* ---- Cute weather scene (§6) ---- */
 
-@keyframes rain-fall {
-  to {
-    transform: translateY(120vh);
-  }
+.sky-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
-@keyframes snow-fall {
-  to {
-    transform: translateY(110vh) translateX(var(--drift, 0));
-  }
-}
-@keyframes drift {
-  from {
-    transform: translateX(-10%);
-  }
-  to {
-    transform: translateX(10%);
-  }
-}
-@keyframes flash {
+
+/* Sun / moon --------------------------------------------------------------- */
+
+@keyframes celestial-bob {
   0%,
-  92%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+}
+@keyframes sun-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes glow-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.4;
+  }
+  50% {
+    transform: scale(1.14);
+    opacity: 0.7;
+  }
+}
+
+.celestial {
+  position: absolute;
+  top: 4%;
+  right: 6%;
+  width: clamp(110px, 15vw, 190px);
+  aspect-ratio: 1;
+  animation: celestial-bob 7s ease-in-out infinite;
+}
+.celestial__glow {
+  position: absolute;
+  inset: -30%;
+  border-radius: 9999px;
+  animation: glow-pulse 5.5s ease-in-out infinite;
+}
+.celestial__glow--sun {
+  background: radial-gradient(
+    circle,
+    rgba(255, 214, 120, 0.65),
+    rgba(255, 214, 120, 0) 68%
+  );
+}
+.celestial__glow--moon {
+  background: radial-gradient(
+    circle,
+    rgba(214, 226, 255, 0.45),
+    rgba(214, 226, 255, 0) 68%
+  );
+}
+.sun__rays,
+.celestial__face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sun__rays {
+  animation: sun-spin 48s linear infinite;
+}
+
+/* Stars -------------------------------------------------------------------- */
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+.star {
+  position: absolute;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+  animation: twinkle ease-in-out infinite;
+}
+
+/* Clouds ------------------------------------------------------------------- */
+
+@keyframes cloud-drift {
+  from {
+    transform: translateX(-40vw);
+  }
+  to {
+    transform: translateX(130vw);
+  }
+}
+@keyframes cloud-bob {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-10px) scale(1.03);
+  }
+}
+.cloud {
+  position: absolute;
+  left: 0;
+  display: block;
+  animation: cloud-drift linear infinite;
+  animation-duration: var(--dur, 80s);
+  filter: drop-shadow(0 10px 18px rgba(15, 23, 42, 0.18));
+}
+.cloud__bob {
+  position: relative;
+  display: block;
+  animation: cloud-bob ease-in-out infinite;
+}
+
+/* Rain --------------------------------------------------------------------- */
+
+@keyframes drop-fall {
+  from {
+    transform: translateY(-14vh);
+  }
+  to {
+    transform: translateY(112vh);
+  }
+}
+@keyframes drop-squish {
+  0%,
+  70%,
+  100% {
+    transform: rotate(135deg) scale(1, 1);
+  }
+  85% {
+    transform: rotate(135deg) scale(0.85, 1.18);
+  }
+}
+.drop {
+  position: absolute;
+  top: 0;
+  animation: drop-fall linear infinite;
+}
+.drop__b {
+  display: block;
+  border-radius: 50% 50% 50% 0;
+  background: linear-gradient(
+    200deg,
+    rgba(255, 255, 255, 0.95),
+    rgba(168, 214, 255, 0.6)
+  );
+  box-shadow: 0 0 8px rgba(198, 228, 255, 0.45);
+  animation: drop-squish 1.2s ease-in-out infinite;
+}
+
+@keyframes splash-pop {
+  0% {
+    transform: scale(0.25);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+.splash {
+  position: absolute;
+  bottom: 2vh;
+  width: 30px;
+  height: 12px;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  border-radius: 9999px;
+  animation: splash-pop ease-out infinite;
+}
+
+/* Snow --------------------------------------------------------------------- */
+
+@keyframes flake-fall {
+  from {
+    transform: translateY(-12vh);
+  }
+  to {
+    transform: translateY(112vh);
+  }
+}
+@keyframes flake-sway {
+  0%,
+  100% {
+    transform: translateX(calc(var(--drift, 20px) * -1)) rotate(-20deg);
+  }
+  50% {
+    transform: translateX(var(--drift, 20px)) rotate(20deg);
+  }
+}
+.flake {
+  position: absolute;
+  top: 0;
+  animation: flake-fall linear infinite;
+}
+.flake__b {
+  display: block;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 0 10px rgba(255, 255, 255, 0.6),
+    inset -2px -2px 0 rgba(186, 214, 240, 0.5);
+  animation: flake-sway ease-in-out infinite;
+}
+
+/* Fog ---------------------------------------------------------------------- */
+
+@keyframes fog-drift {
+  from {
+    transform: translateX(-18%);
+  }
+  to {
+    transform: translateX(18%);
+  }
+}
+.fog-band {
+  position: absolute;
+  left: -30%;
+  width: 160%;
+  border-radius: 9999px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.4),
+    rgba(255, 255, 255, 0) 70%
+  );
+  filter: blur(8px);
+  animation: fog-drift ease-in-out infinite alternate;
+}
+
+/* Thunderstorm ------------------------------------------------------------- */
+
+@keyframes bolt-zap {
+  0%,
+  74%,
+  100% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.85) rotate(-4deg);
+  }
+  76%,
+  82% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+  84% {
+    opacity: 0.1;
+  }
+  88%,
+  92% {
+    opacity: 0.9;
+    transform: translateY(0) scale(1.04) rotate(2deg);
+  }
+}
+@keyframes sky-flash {
+  0%,
+  75%,
   100% {
     opacity: 0;
   }
-  93%,
-  96% {
-    opacity: 0.35;
+  77%,
+  81% {
+    opacity: 0.22;
+  }
+  84% {
+    opacity: 0.04;
+  }
+  89% {
+    opacity: 0.16;
   }
 }
-
-.rain-drop {
+/* Hangs from the belly of the hero cloud. */
+.bolt {
   position: absolute;
-  top: -10vh;
-  width: 1.5px;
-  height: 14vh;
-  background: linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0),
-    rgba(255, 255, 255, 0.45)
-  );
-  animation: rain-fall linear infinite;
+  top: 78%;
+  left: 42%;
+  width: 26%;
+  filter: drop-shadow(0 0 14px rgba(255, 226, 122, 0.7));
+  animation: bolt-zap 6.5s ease-in-out infinite;
 }
-.snow-flake {
-  position: absolute;
-  top: -5vh;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.85);
-  animation: snow-fall linear infinite;
-}
-.haze {
-  position: absolute;
-  inset: -20% -20%;
-  background: radial-gradient(
-    ellipse at center,
-    rgba(255, 255, 255, 0.28),
-    rgba(255, 255, 255, 0) 70%
-  );
-  animation: drift 18s ease-in-out infinite alternate;
-}
-.cloud-band {
+.sky-flash {
   position: absolute;
   inset: 0;
-  background: radial-gradient(
-      120px 60px at 20% 30%,
-      rgba(255, 255, 255, 0.18),
-      transparent 70%
-    ),
-    radial-gradient(160px 70px at 70% 20%, rgba(255, 255, 255, 0.14), transparent 70%);
-  animation: drift 30s ease-in-out infinite alternate;
-}
-.storm-flash {
-  position: absolute;
-  inset: 0;
-  background: rgba(255, 255, 255, 1);
-  animation: flash 6s linear infinite;
+  background: #fff;
+  animation: sky-flash 6.5s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rain-drop,
-  .snow-flake,
-  .haze,
-  .cloud-band,
-  .storm-flash {
+  .celestial,
+  .celestial__glow,
+  .sun__rays,
+  .star,
+  .cloud,
+  .cloud__bob,
+  .drop,
+  .drop__b,
+  .splash,
+  .flake,
+  .flake__b,
+  .fog-band,
+  .bolt,
+  .sky-flash {
     animation: none !important;
   }
-  .rain-drop,
-  .snow-flake,
-  .storm-flash {
+  /* Keep a calm, still sky: clouds stay put, precipitation and flashes go away. */
+  .cloud {
+    transform: translateX(18vw);
+  }
+  .drop,
+  .flake,
+  .splash,
+  .sky-flash {
     display: none;
+  }
+  .bolt {
+    opacity: 0.9;
   }
 }
